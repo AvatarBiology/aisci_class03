@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>研究寫作 AI 提示詞範例</title>
+    <style>
+        /* 基本重設與字體 */
+        body {
+            font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6; /* 輕微的背景色 */
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+        }
+
+        /* 導覽列 (Tabs) 樣式 */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-button {
+            background-color: transparent;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.3s, border-bottom 0.3s;
+            color: #666;
+            margin: 0 5px;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button:hover {
+            color: #1a73e8;
+        }
+
+        .tab-button.active {
+            color: #1a73e8;
+            border-bottom: 3px solid #1a73e8;
+            background-color: #ffffff;
+        }
+
+        /* 兩個主題的容器 */
+        .topic-section {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+
+        /* 隱藏非活動的頁籤內容 */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .topic-section h2 {
+            border-bottom: 3px solid #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            color: #1a73e8; /* 稍微深一點的藍色 */
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        /* 六階段網格佈局 */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* 階段卡片樣式 */
+        .stage-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stage-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 顏色條和階段標題 (參考附圖配色) */
+        .stage-header {
+            padding: 15px 20px;
+            color: #fff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            font-size: 1.2em;
+        }
+
+        /* 配色定義 */
+        /* 1. 發想與定範 - 黃色 */
+        .stage-1 .stage-header { background-color: #ffc107; color: #333; }
+        /* 2. 文獻探討與脈絡化 - 藍色 */
+        .stage-2 .stage-header { background-color: #2196f3; }
+        /* 3. 研究設計與計畫 - 綠色 */
+        .stage-3 .stage-header { background-color: #4caf50; }
+        /* 4. 執行與資料收集 - 紅色 */
+        .stage-4 .stage-header { background-color: #f44336; }
+        /* 5. 分析與詮釋 - 紫羅蘭/深藍 */
+        .stage-5 .stage-header { background-color: #673ab7; }
+        /* 6. 溝通與傳播 - 紫色 */
+        .stage-6 .stage-header { background-color: #9c27b0; }
+
+        /* Prompt 列表 */
+        .prompt-list {
+            padding: 20px 15px;
+        }
+
+        .prompt-item {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.6;
+            transition: background-color 0.2s;
+        }
+        
+        .prompt-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .prompt-text {
+            flex-grow: 1;
+            margin-bottom: 10px;
+            word-break: break-word; 
+            white-space: pre-wrap; 
+            font-size: 0.95em;
+            color: #444;
+        }
+
+        /* 複製按鈕 */
+        .copy-btn {
+            background-color: #1a73e8; /* 藍色，突出操作 */
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            flex-shrink: 0; 
+            font-size: 0.9em;
+            font-weight: 500;
+            align-self: flex-end; /* 讓按鈕靠右下角 */
+        }
+
+        .copy-btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .copy-btn:active {
+            background-color: #003c7a;
+            transform: translateY(0);
+        }
+
+        /* 複製成功提示 */
+        .copy-btn.copied {
+            background-color: #4caf50; /* 成功後的綠色 */
+            transform: none;
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .stage-grid {
+                grid-template-columns: 1fr; /* 小螢幕下單欄顯示 */
+            }
+            
+            .container {
+                padding: 10px;
+            }
+
+            .tab-button {
+                padding: 10px 15px;
+                font-size: 1em;
+            }
+            
+            h1 {
+                font-size: 2em;
+                margin-bottom: 20px;
+            }
+            
+            .topic-section {
+                padding: 15px;
+            }
+            
+            .topic-section h2 {
+                font-size: 1.5em;
+            }
+        }
+
+    </style>
+</head>
+<body onload="openTab('kezhan')">
+
+<div class="container">
+    <h1>研究寫作 AI 提示詞範例</h1>
+    <p style="text-align: center; color: #666; font-size: 1.1em; margin-bottom: 30px;">
+        點擊「Copy」按鈕即可快速複製 Prompt 內容，搭配 AI 工具，輔助您的研究或寫作！
+    </p>
+
+    <!-- 頁籤導覽列 -->
+    <div class="tabs">
+        <button class="tab-button active" onclick="openTab('kezhan', this)">科學展覽 (科展) 範例</button>
+        <button class="tab-button" onclick="openTab('thesis', this)">小論文寫作 範例</button>
+    </div>
+
+    <!-- 科學展覽 (科展) 範例 Prompt 內容區 -->
+    <div id="kezhan-content" class="tab-content active">
+        <div class="topic-section">
+            <h2 style="display: none;">科學展覽 (科展) 範例 Prompt</h2>
+            <div class="stage-grid">
+
+                <!-- 階段 1 -->
+                <div class="stage-card stage-1">
+                    <div class="stage-header">1. 發想與定範</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我對「環保」這個主題有興趣，但範圍太大。請引導我將它縮小成一個具體、可執行的科展題目。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我想研究「不同品牌的洗碗精，哪個去污效果最好」。請幫我評估這個題目的可行性，並從科學探究的角度提供改進建議。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我有幾個科展想法：「植物生長燈的光譜會影響生長速度嗎？」和「廢棄咖啡渣可以做什麼再利用？」。請幫我分析這幾個想法的潛力，並評估哪個更適合我目前的資源。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 2 -->
+                <div class="stage-card stage-2">
+                    <div class="stage-header">2. 文獻探討與脈絡化</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的題目是「探討廢棄口罩的再利用」，需要一些搜尋相關論文的關鍵字建議。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我找到的「魚菜共生」資料都太艱深。請教我如何從複雜的論文中，快速抓到我需要的重點。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的題目是「自製天然防蚊液」，但找不到做法完全一樣的研究。這是否代表我的研究方向有問題？我該如何連結現有文獻？</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 3 -->
+                <div class="stage-card stage-3">
+                    <div class="stage-header">3. 研究設計與計畫</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的題目是「不同溫度的水對植物生長的影響」，請協助我釐清這個實驗的操縱變因、應變變因與控制變因。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我想證明自製的環保磚塊比市售的更堅固，需要一些更科學、可量化的測量方法建議。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">這是我設計的實驗步驟草稿（附上步驟1, 2, 3...）。請幫我檢視其中是否有明顯的漏洞，或是我沒考慮到的控制變因。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 4 -->
+                <div class="stage-card stage-4">
+                    <div class="stage-header">4. 執行與資料收集</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的實驗結果和預期完全相反，這算是失敗嗎？我該如何記錄與詮釋這些非預期的數據？</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我想知道一本好的研究日誌，除了數據之外，還應該包含哪些內容？請提供建議的格式或範本。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">實驗中出現了一個與原主題無直接相關的意外現象，我需要評估是否值得記錄與探討。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 5 -->
+                <div class="stage-card stage-5">
+                    <div class="stage-header">5. 分析與詮釋</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我有一組數據（附上數據...），但不確定該用長條圖、折線圖還是圓餅圖呈現。請根據資料特性，提供最適合的圖表建議。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">請用一個簡單的例子，說明「結果」與「討論」的寫法有何不同，以及如何區分兩者。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的實驗結果與參考的文獻有衝突。請引導我如何在「討論」中合理解釋這個差異。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 6 -->
+                <div class="stage-card stage-6">
+                    <div class="stage-header">6. 溝通與傳播</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的研究內容很多，需要學習如何為作品說明書撰寫一段精簡又有力的「摘要」。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我需要一些關於科展海報設計的建議，包含必要元素、排版技巧，以及如何讓圖表更吸睛。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的題目是「探討光照時數對麵包黴生長的影響」。為了準備口頭報告，請模擬評審的角色，預測可能會被問到的深入問題。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- 小論文寫作 範例 Prompt 內容區 -->
+    <div id="thesis-content" class="tab-content">
+        <div class="topic-section">
+            <h2 style="display: none;">小論文寫作 範例 Prompt</h2>
+            <div class="stage-grid">
+                
+                 <!-- 階段 1 -->
+                <div class="stage-card stage-1">
+                    <div class="stage-header">1. 發想與定範</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我對「AI生成內容」的議題有興趣，請引導我從中找到一個適合小論文的具體切入點。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我想探討「台灣的珍珠奶茶文化」，請給我一些建議，讓這個題目更具學術探討價值。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我想寫「社群媒體對青少年人際關係的影響」，但這個題目很多人寫過。請協助我找到一個創新的切入角度。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 2 -->
+                <div class="stage-card stage-2">
+                    <div class="stage-header">2. 文獻探討與脈絡化</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的題目是「分析某部電影中的性別刻板印象」，除了影評，請建議其他學術性資料的來源與搜尋關鍵字。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我找到了兩篇立場完全相反的論文，需要一些指引來判斷其可信度，以及如何在我的文章中呈現這些對立觀點。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我讀了很多資料但很混亂。請提供一些有效整理文獻、並從中建立個人論點的筆記方法。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 3 -->
+                <div class="stage-card stage-3">
+                    <div class="stage-header">3. 研究設計與計畫</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的題目是「比較串流平台Netflix和Disney+的經營策略」，請提供一個合乎邏輯的論文大綱建議。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">請說明小論文「前言」的標準寫作架構，包含研究動機、目的、範圍等元素的安排順序。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我打算用「SWOT分析」作為研究框架，請幫我評估這個框架用在我的題目上是否合適。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 4 -->
+                <div class="stage-card stage-4">
+                    <div class="stage-header">4. 執行與資料收集</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我想在小論文中加入一段網路上的分析資料。請說明正確的「引用」方法，以避免構成「抄襲」。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我收集了很多零散的資料，需要學習如何將它們有邏輯地組織、串連成一個通順的段落。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我發現原定大綱的某個部分，找不到足夠的資料支撐。請給我一些建議，判斷此刻應該修改大綱還是繼續尋找資料。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 5 -->
+                <div class="stage-card stage-5">
+                    <div class="stage-header">5. 分析與詮釋</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的文章目前感覺只是資料的彙整。請指導我如何加入自己的「分析」與「觀點」，以增加文章的深度。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">在撰寫「結論」時，除了總結全文，還能寫些什麼來提升文章的價值？例如提出個人建議或未來展望。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">請教我如何自我檢視文章，找出其中潛在的邏輯漏洞，並提供補強論點的建議。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 6 -->
+                <div class="stage-card stage-6">
+                    <div class="stage-header">6. 溝通與傳播</div>
+                    <div class="prompt-list">
+                        <div class="prompt-item">
+                            <span class="prompt-text">我需要一個清晰的「引註資料」格式範本（例如APA格式），包含引用書籍、網站、期刊等不同來源的正確寫法。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">我的文章寫完了，但讀起來不夠通順。請提供一些實用的校稿與潤飾技巧，或指出常見的語病錯誤。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                        <div class="prompt-item">
+                            <span class="prompt-text">請幫我評估目前的標題「論網路對現代人的影響」，並提供修改建議，讓它更精準、更能凸顯文章亮點。</span>
+                            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * 複製 Prompt 內容並提供視覺回饋 (使用 execCommand 兼容 iframe 環境)
+     * @param {HTMLElement} button - 被點擊的按鈕元素
+     */
+    function copyPrompt(button) {
+        const promptTextElement = button.previousElementSibling;
+        const textToCopy = promptTextElement.textContent.trim();
+
+        const tempTextArea = document.createElement('textarea');
+        tempTextArea.value = textToCopy;
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+        
+        let success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (err) {
+            console.error('複製失敗 (execCommand): ', err);
+        }
+        
+        document.body.removeChild(tempTextArea);
+
+        if (success) {
+            const originalText = button.textContent;
+            button.textContent = '已複製!';
+            button.classList.add('copied');
+
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('copied');
+            }, 1500);
+        } else {
+            // 複製失敗處理
+            console.error('複製失敗，請手動複製。');
+            button.textContent = '複製失敗!';
+            button.classList.add('copied');
+            setTimeout(() => {
+                button.textContent = 'Copy';
+                button.classList.remove('copied');
+            }, 2000);
+        }
+    }
+
+    /**
+     * 頁籤切換功能
+     * @param {string} tabName - 要顯示的頁籤內容 ID ('kezhan' 或 'thesis')
+     * @param {HTMLElement} clickedButton - 被點擊的按鈕元素
+     */
+    function openTab(tabName, clickedButton) {
+        // 隱藏所有內容
+        const tabContents = document.querySelectorAll('.tab-content');
+        tabContents.forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // 移除所有按鈕的 active 狀態
+        const tabButtons = document.querySelectorAll('.tab-button');
+        tabButtons.forEach(button => {
+            button.classList.remove('active');
+        });
+
+        // 顯示指定的內容
+        const targetContent = document.getElementById(tabName + '-content');
+        if (targetContent) {
+            targetContent.classList.add('active');
+        }
+
+        // 設定點擊的按鈕為 active 狀態
+        if (clickedButton) {
+            clickedButton.classList.add('active');
+        }
+    }
+</script>
+</body>
+</html>
